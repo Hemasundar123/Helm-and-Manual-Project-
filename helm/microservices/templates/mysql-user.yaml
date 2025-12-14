@@ -19,17 +19,7 @@ spec:
             - containerPort: 3306
           env:
             - name: MYSQL_DATABASE
-              value: "{{ .Values.mysqlUser.database.name }}"
-            - name: MYSQL_USER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.mysqlUser.secret }}
-                  key: username
-            - name: MYSQL_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.mysqlUser.secret }}
-                  key: password
+              value: {{ .Values.mysqlUser.database.name }}
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
