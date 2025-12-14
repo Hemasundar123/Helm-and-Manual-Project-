@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mysqlOrder.name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.mysqlOrder.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mysqlOrder.name }}
+    spec:
+      containers:
+        - name: mysql
+          image: "{{ .Values.mysqlOrder.image.repository }}:{{ .Values.mysqlOrder.image.tag }}"
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: {{ .Values.mysqlOrder.database.name | quote }}
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mysqlOrder.secret }}
+                  key: username
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mysqlOrder.secret }}
+                  key: password
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mysqlOrder.secret }}
+                  key: rootPassword
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mysqlOrder.name }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.mysqlOrder.name }}
+  ports:
+    - port: 3306
+      targetPort: 3306

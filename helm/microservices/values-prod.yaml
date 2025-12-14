@@ -1,0 +1,53 @@
+# Production environment overrides
+apiGateway:
+  replicaCount: 3
+  autoscaling:
+    minReplicas: 3
+    maxReplicas: 10
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+userService:
+  replicaCount: 3
+  autoscaling:
+    minReplicas: 3
+    maxReplicas: 20
+
+orderService:
+  replicaCount: 5
+  autoscaling:
+    minReplicas: 5
+    maxReplicas: 30
+
+mysqlUser:
+  persistence:
+    size: 10Gi
+
+mysqlOrder:
+  persistence:
+    size: 10Gi
+
+secrets:
+  mysqlUser:
+    name: mysql-user-secret
+    username: root
+    password: mikey#123
+    rootPassword: mikey#123
+
+  mysqlOrder:
+    name: mysql-order-secret
+    username: root
+    password: mikey#123
+    rootPassword: mikey#123
+
+
+ingress:
+  host: prod.microservices.com
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
